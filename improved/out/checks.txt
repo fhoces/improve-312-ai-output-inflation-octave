@@ -1,0 +1,15 @@
+check | ours | target | result | note
+A Figure 5a unanticipated GDP, quarter 40 (year 10), percent | 7.384804 | 7.384363 | passed | 
+A Figure 5a unanticipated GDP, quarter 60 (year 15), percent | 8.133668 | 8.133189 | passed | 
+A Figure 5a unanticipated GDP, largest gap over quarters 1 to 60, percentage points | 0.066014 | 0.050000 | failed | rule: at most 0.05
+A2 long-run GDP (final steady state), percent | 9.431244 | 9.430834 | passed | 
+A3 unanticipated maximum of GDP over 200 quarters, log points times 100 | 8.982166 | 8.981792 | passed | 
+A4 calibration (steady_state_results.mat), largest relative gap | 0.000244 | 0.000100 | failed | 102 parameters
+A5 Figure 5a anticipated GDP, quarter 40, percent | 6.423100 | 6.416193 | passed | 
+A5 Figure 5a anticipated GDP, largest gap over quarters 1 to 60, percentage points | 0.051580 | 0.050000 | failed | 
+T2 (must fail) anticipated path against the unanticipated line, largest gap | 1.161377 | 0.050000 | failed | a pass here would be a fault
+B 2024 text 'almost 30' at year 10 against the 1.5 percent run, quarter 40 | 23.065101 | 30.000000 | failed | rule: between 27 and 30
+B 2024 text 'around 35' in the long run against the 1.5 percent run | 29.610861 | 35.000000 | failed | 
+B2 long-run GDP of the 1.5 percent run against the authors' Table 7 | 29.610861 | 29.610869 | passed | 
+B (diagnostic) 1.5 percent run at quarter 60 (year 15), against about 31 read by eye in 2024 | 25.442973 | 31.000000 | failed | read by eye, diagnostic only
+T1 no AI shock: largest absolute GDP gap over 200 quarters, percent | 0.000010 | 0.000001 | failed | must hold; the check of A against 7.38 then fails

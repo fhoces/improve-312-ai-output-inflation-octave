@@ -1,0 +1,7 @@
+__pycache__/
+*.pdf
+*.zip
+*.mat
+inputs/AI_output_inflation/
+out/work/
+.DS_Store

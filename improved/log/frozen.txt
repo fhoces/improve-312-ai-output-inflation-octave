@@ -1,0 +1,89 @@
+Frozen note, study 312: "The impact of artificial intelligence on output and inflation", Aldasoro, Doerr, Gambacorta and Rees
+Written: Sat Dec 26 11:30 PST 2026, before any run of the model by us.
+
+1. Which version is the target
+- Scored version: BIS Working Paper 1179, April 2024. Figure 5 panel (a) (PDF page 25, printed page 22): US GDP against its path
+  without AI, unanticipated case. Text: "almost 30%" higher after 10 years; "ultimately stabilises around 35%". Read by eye
+  (triage, 400 dpi): about 28 at year 10, about 31 at year 15, still rising.
+- The deposit (Mendeley Data, DOI 10.17632/rfxjznyt3h.1, published 8 September 2026) is titled "Replication files for Aldasoro,
+  Doerr, Gambacorta and Rees (2026)". Its text of 2026 is not available: a search on 26 December 2026 (two web searches, the BIS
+  page of WP 1179 which still shows 17 April 2024 only, BIS Bulletin 130, the DataCite record) found no 2026 paper.
+- The deposit's code is the 2026 version. Its baseline shock is 0.5 percent a year of aggregate TFP growth for 10 years
+  (Data/US_AI_TFP_scaling.m divides the index by 3; Table_7.csv row "Annual TFP growth": Baseline 0.5). The 2024 paper says
+  1.5 percent a year for a decade (section 3.1, last paragraph).
+- What I had already seen of the authors' own outputs before this note (all are files of the deposit, none is our result):
+  Graphs/Table_5.csv (GDP final steady state 9.4308, unanticipated max 8.9818), Graphs/Table_7.csv (long-run GDP 9.4308 at
+  0.5 percent, 29.6109 at 1.5 percent), and the lines of Graphs/Figure_5a.eps (teal line: about 7.38 at quarter 40, 8.13 at
+  quarter 60). So I expect check B below to miss the 2024 long-run 35 (the authors' own 1.5 percent run gives 29.6).
+
+2. Checks (main number first)
+A (main, carries the level for the deposit's version): our run of the authors' unchanged scenario 2 (unanticipated) of
+  Simulation/US_AI_Simulation_main.m, the series 100*(out_2.gdp - 1) that the authors' graph script plots as Figure 5a,
+  against the authors' own Figure 5a line, read as vectors from Graphs/Figure_5a.eps (teal path, colour 0 0.6 0.6, legend
+  "Unanticipated", plotted first). Mapping: x = 73 + 4.5*q for quarter q = 1..60; value = (278.7 - y)/16.18 percent (grid
+  lines y = 440.5 at -10 and y = 36 at +15, 404.5 points for 25 percent). Precision of the EPS: 0.001 point, about 0.0001
+  percent. Rule: quarter 40 (year 10) and quarter 60 (year 15) within 4 percent, and every quarter 1..60 within 0.05
+  percentage point (the figure's line width is 4 points, 0.25 percent; 0.05 is tighter).
+A2: final steady state of GDP, 100*(ss_final.y_va/ss_init.y_va - 1), against Table_5.csv "Final_steady_state" 9.43083373035237:
+  within 4 percent and rounds to 9.4.
+A3: max over 200 quarters of 100*y_scn_2(y_va,:) against Table_5.csv "Unanticipated_max" 8.9817920542351: within 4 percent.
+A4: the calibration step. Our steady_state_results.mat (ss_params, written by Models/US_model_setup.m) against the authors'
+  shipped Simulation/steady_state_results.mat: max relative difference reported; pass when below 1e-4.
+A5: anticipated line (scenario 1) against the orange line of Figure_5a.eps (colour 1 0.6 0.2), same rule as A. Secondary.
+B (the 2024 printed numbers; does not carry the level by itself): the authors' own 1.5 percent unanticipated scenario
+  (scenario 4 of Simulation/US_AI_Simulation_Robustness.m, unchanged) against the 2024 text: year 10 "almost 30" (match when
+  between 27 and 30, rounding to "almost 30"), long run "around 35" (within 4 percent: 33.6 to 36.4). Also its long-run GDP
+  against the authors' Table_7.csv High_AI_effectiveness 29.6108685944434 (B2, within 4 percent). Run only if time and
+  dollars allow after A. Expected: the long-run 35 misses (see 1).
+
+3. Inputs
+- The authors' DSGE_Model folder of the deposit, files unchanged, copied into inputs/AI_output_inflation/ (address
+  https://data.mendeley.com/datasets/rfxjznyt3h/1, zip sha256 63388e9518b89bc7969ddbeaa755cc01e202e4f3ddefc0a5068e03b3c7f64940).
+  The model reads Data/naics2_TFP.csv (column naics2_A, the authors' processed AI productivity factors by industry),
+  Data/US_io_results.mat and Data/US_employment_results.mat (processed input-output and employment tables). No raw data
+  are used: this is the model on the authors' processed inputs, level 6 at most.
+
+4. Software and stand-ins (frozen choices)
+- GNU Octave 10.3.0 (conda env), core fsolve, qz, ordqz. The authors name MATLAB R2022a or later with the Optimization Toolbox.
+- The Octave Forge optim package does not hold optimoptions (checked in optim 1.6.2 and 1.6.3, the latest, file lists of the
+  tarballs from Octave Forge): installing it would not help, and its build failed here. So three free stand-ins of ours,
+  in code/standins/:
+  * optimoptions(solver, name, value, ...): returns optimset("fsolve") defaults with Display "off" for "none". Octave's
+    fsolve defaults: TolFun 1e-6, TolX 1e-6, MaxIter 400, as MATLAB's fsolve defaults (FunctionTolerance, StepTolerance,
+    OptimalityTolerance 1e-6, MaxIterations 400). The authors' later fields Algorithm ("trust-region",
+    "trust-region-dogleg") and MaxFunctionEvaluations (1e6) stay in the struct; Octave's fsolve ignores them. Octave's
+    fsolve is itself a trust-region dogleg method, and its default on function evaluations is unlimited.
+  * contains(str, pattern): case-sensitive substring test, true when any pattern occurs; cell array in, logical array out.
+  * readtable(file): reads a numeric CSV with one header row into a struct whose fields are the header names (the model
+    uses only the column naics2_A). All columns of naics2_TFP.csv are numbers.
+- Our driver (code/driver.m) runs the authors' main script unchanged in a working copy. The script saves
+  results_simulation_main.mat before it builds its printed tables with table() and writetable(), which Octave lacks; an
+  error there after the save is expected and logged, and the results are read from the saved file. No line of the
+  authors' code is changed.
+- No graph script of the authors is run (tiledlayout, fontsize, yline are missing in Octave). The plotted quantity is the
+  expression 100*(out_2.gdp - 1) of US_AI_Simulation_graphs_and_exercises.m.
+
+5. Tests that must fail
+- T1: with the shock set to zero (naics2_A times 0 in a test copy of the CSV), GDP must stay at 0 (|value| < 1e-6), so a
+  check against 7.38 fails.
+- T2: the anticipated path compared to the unanticipated EPS line must fail the 0.05 point rule somewhere in quarters 1..60.
+
+6. Clock: Sat Dec 26 11:30 PST 2026. Nothing of our run had been seen.
+
+Added Sat Dec 26 11:46 PST 2026, after the note above and before the main run ended:
+- A timing probe (scratch, not part of the pipeline) ran the authors' setup and one steady-state step at the final TFP
+  level and printed the long-run GDP gain: 9.4312 (target A2 9.4308). So A2 was seen before the full run. Nothing in the
+  note is changed. Each step of the 40-quarter transition takes about 47 seconds in Octave (QZ on the full system), so
+  the main script runs about 1.5 hours and the robustness script (check B) about 8 hours.
+- Octave 10.3 warns "qz: returns the complex QZ by default on real matrices since version 9"; MATLAB's qz also returns the
+  complex form by default, so this matches the authors' setting.
+
+Added Sat Dec 26 13:46 PST 2026, after the first results (diagnostics, marked as such; no rule changed):
+- The path rule of A (0.05 point at every quarter) failed: the gap grows to 0.066 point at quarter 19 (2.1 percent of the
+  value there) and falls back to 0.0005 by quarter 40. Quarters 40 and 60 pass (gaps 0.0004 and 0.0005). A likely cause,
+  not tested: Octave's fsolve stops on its own tolerances at the steady states of the transition; the calibration step
+  already differs from the authors' file by up to 2.4e-4 relative (A4 failed its 1e-4 rule).
+- T1 failed its own rule of 1e-6: with no AI shock the largest gap is 0.00001 percent (solver noise of the same order as
+  fsolve's tolerance 1e-6). The test's purpose holds: a no-shock run gives 0, not 7.38.
+- B: the authors' own 1.5 percent run gives 23.07 at year 10, 25.44 at year 15, 29.61 in the long run (their Table 7: 29.61).
+  The 2024 printed "almost 30" and "around 35" are not reached by the deposit's model at any shock size it posts.
